@@ -16,13 +16,14 @@ git clone --branch v0.1 --depth 1 https://github.com/bshall/knn-vc.git ../knn-vc
 export PYTHONPATH="$PWD/../knn-vc${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
-The model bundle has three files. Copy the bundled vocoder configuration into it and provide both pretrained weight files.
+The default bundle contains the two checkpoints verified together in CPU inference and their vocoder configuration. The download links target the proposed Hugging Face repository `cactuswiththoughts/ddpo-vc` and become usable after upload.
 
-| Path in model directory or Hub repository | Contents |
-| --- | --- |
-| `ddpo_vc.pt` | A full DDPO-VC model state dict with WavLM and the diffusion decoder. Base `vc.pt` and DDPO training snapshots can be selected with `--checkpoint-name`. |
-| `vocoder/config.json` | The Mel-spectrogram and network configuration for the vocoder. See [the bundled configuration](vocoder/config.json). |
-| `vocoder/voc_hifigan.pth` | HiFi-GAN weights trained on the matching 16 kHz, 80-bin Mel-spectrograms with a hop size of 320. |
+| Bundle path | Release contents | Hugging Face download |
+| --- | --- | --- |
+| `vc.pt` | Pretrained de-id model on FHS | [Pretrained VC weights](https://drive.google.com/file/d/104O-zwjBkkdQjP6Q4qoRTWHe8sd0RtDv/view?usp=sharing) |
+| `ddpo_vc.pt` | ADReSS Whisper-synthetic DDPO-VC checkpoint with WavLM-Large and the diffusion decoder. | [DDPO-VC weights](https://drive.google.com/file/d/1awou2LStuQhe4-9nVlEG4Dblga9Zepoj/view?usp=drive_link) |
+| `vocoder/voc_hifigan.pth` | Matching HiFi-GAN checkpoint for 16 kHz, 80-bin Mel-spectrograms with a hop size of 320. | [HiFi-GAN weights](https://drive.google.com/file/d/19uHW2vEZ_03dw7cJ3ycTcDwI1P9XDLCW/view?usp=sharing) |
+| `vocoder/config.json` | Configuration included in this source repository. [Local config](vocoder/config.json) | [HiFi-GAN config](https://huggingface.co/cactuswiththoughts/ddpo-vc/resolve/main/vocoder/config.json) |
 
 ```bash
 python inference.py \
@@ -32,22 +33,24 @@ python inference.py \
 
 The CLI selects CUDA when available and otherwise uses CPU. Use `--device` to select a device explicitly, `--steps` to change the 100-step diffusion sampling, `--segment-seconds` to change the 10-second segment size, and `--seed` to change the default seed of 37.
 
-## Hugging Face checkpoint extension
+## Hugging Face checkpoint release
 
-The same files can be loaded from a Hugging Face model repository. Replace the example repository and revision with the IDs for your checkpoint bundle. A commit SHA pins the exact files. Hugging Face caches the downloaded weights, and `--local-files-only` reads a cached revision offline. For a private or gated repository, authenticate with `hf auth login` or set `HF_TOKEN` to a token with read access. [Hugging Face Hub downloads](https://huggingface.co/docs/huggingface_hub/en/guides/download)
+After upload, load the bundle by repository ID. Use a commit SHA for `--revision` to pin the exact files. Hugging Face caches the downloaded weights, and `--local-files-only` reads a cached revision offline. For a private or gated repository, authenticate with `hf auth login` or set `HF_TOKEN` to a token with read access. [Hugging Face Hub downloads](https://huggingface.co/docs/huggingface_hub/en/guides/download)
 
 ```bash
 python inference.py \
   --input source.wav --output converted.wav \
-  --repo-id organization/ddpo-vc --revision your-release-tag
+  --repo-id cactuswiththoughts/ddpo-vc --revision main
 ```
+
+The FHS base diffusion checkpoint is an optional upload for baseline comparisons or DDPO initialization. Add it as `vc.pt` and select it with `--checkpoint-name vc.pt`. [Optional base weights](https://huggingface.co/cactuswiththoughts/ddpo-vc/resolve/main/vc.pt)
 
 Use `--checkpoint-name`, `--vocoder-config-name`, or `--vocoder-checkpoint-name` when the bundle uses different relative filenames. The weight loader also supports `.safetensors`.
 
-For a future release, add a model card named `README.md` to the checkpoint bundle. Record the model variant, training data, weight license, and benchmark results. With write access to your model repository, upload the prepared bundle from the Hub CLI. [Model cards](https://huggingface.co/docs/hub/en/model-cards) · [Uploading to the Hub](https://huggingface.co/docs/huggingface_hub/en/guides/upload)
+Add a model card named `README.md` alongside the upload files. Record the model variant, training data, weight license, and benchmark results. With write access to the model repository, upload the prepared bundle from the Hub CLI. [Model cards](https://huggingface.co/docs/hub/en/model-cards) · [Uploading to the Hub](https://huggingface.co/docs/huggingface_hub/en/guides/upload)
 
 ```bash
-hf upload organization/ddpo-vc ./checkpoints .
+hf upload cactuswiththoughts/ddpo-vc ./checkpoints .
 ```
 
 ## Research experiments
