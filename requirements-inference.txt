@@ -1,0 +1,9 @@
+torch>=2.6
+torchaudio>=2.6
+numpy
+scipy
+librosa>=0.10
+einops>=0.6
+soundfile>=0.12
+huggingface_hub>=0.34
+safetensors>=0.4
